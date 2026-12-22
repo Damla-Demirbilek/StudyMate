@@ -110,7 +110,7 @@ js/pages/*.js           one file per section
 js/main.js              start-up and navigation
 js/vendor/              marked (MIT) and DOMPurify (Apache-2.0/MPL-2.0)
 backend/                ASP.NET Core 8 server (SQLite + Gemini proxy)
-docs/                   test protocol, video plan and test results
+docs/                   test protocol and test results
 ```
 
 ## Use of AI in this project

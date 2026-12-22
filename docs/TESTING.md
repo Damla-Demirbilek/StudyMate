@@ -1,67 +1,35 @@
-# How we test the prompts (v1 vs v2)
+# How we compared the prompt versions
 
-The goal is the before/after comparison promised in the midterm proposal: run the
-midterm prompts (v1) and the current prompts (v2) on the same lecture files and
-compare format, accuracy, consistency and how often the app had to correct the answer.
+The midterm prompts (v1, `js/prompts/v1.js`) and the current prompts (v2, `js/prompts/current.js`)
+were compared on the same lecture with the **Prompt Lab → Compare versions** page.
 
-## Set-up (once)
+## Set-up
 
-- Settings → Model: `gemini-3.8-flash` (if you use another model, change it in the report too).
-- Settings → Answer language: **English** (the "words also found in the slides" measure compares English words).
-- Settings → About me: the same short line for everyone, e.g. "Fourth-year computer engineering student."
+- Model: `gemini-3.8-flash`, free tier
+- Answer language: English (the "words also found in the slides" measure compares English words)
+- Lecture: "Chapter 3: Transport Layer", Computer Networks course
+- Three runs per version; v1 and v2 alternate, so a slow period of the API affects both equally
 
-## Lecture files
+## Procedure
 
-Each of us takes **one lecture PDF from a course we are taking this term** (3 files in total).
-Use PDFs with real text (you can select the words), 15–40 pages.
+1. Upload the lecture PDF on the Lectures page.
+2. Open Prompt Lab → Compare versions, set three runs per version.
+3. Press **Run the full test on this lecture**. It runs short summary, key points, exam-eve sheet,
+   quiz, flashcards and the explainer with both versions and saves every comparison.
+4. Download the CSV.
 
-| # | File | Course | Pages | Tested by |
-|---|---|---|---|---|
-| 1 | | | | |
-| 2 | | | | |
-| 3 | | | | |
+## Measures
 
-## The test (about 15 minutes per lecture, mostly waiting)
+| Measure | What it shows |
+|---|---|
+| Format rules (length range, bullet count, paragraph, bold concepts, sections) | Whether the answer follows the requested format |
+| Page citations and citations to pages not in the lecture | Whether points can be traced to a slide, and whether any page is invented |
+| Words also found in the slides | Share of content words that also appear in the lecture; a rough signal for added content |
+| Similarity between runs | Mean pairwise Jaccard similarity of the runs of one version |
+| Usable items, JSON repairs | For quiz and flashcards: how much the app had to remove or repair |
 
-1. Lectures → upload the PDF and type its course name in the table.
-2. Prompt Lab → Compare versions.
-3. Runs per version: **3**. Concept for "Explain": one key term of that lecture.
-4. Press **Run the full test on this lecture** and keep the tab open until it says *Done*.
-   It runs short summary, key points, exam-eve sheet, quiz, flashcards and the explainer,
-   each with v1 and v2, and saves every comparison.
-5. If many calls failed (rate limit), wait a few minutes and run it again.
+## Outcome
 
-When all three lectures are done, one person presses **Download CSV** (on the computer
-where the tests ran; each browser keeps its own results) and **Prompt Log → Download log**.
-If the tests ran on different computers, every one of you downloads the CSV.
-
-## Manual accuracy check (10 minutes per lecture)
-
-Swap lectures: check a lecture that someone else tested.
-In Prompt Log, open the **Lecture Summarizer · short** and **Quiz Generator** entries marked
-"comparison" for that lecture. For each answer, count the statements or questions that the
-slides do **not** support. Write the numbers here:
-
-| Lecture | v1 summaries: unsupported statements (run 1/2/3) | v2 summaries | v1 quiz: unsupported questions | v2 quiz |
-|---|---|---|---|---|
-| 1 | | | | |
-| 2 | | | | |
-| 3 | | | | |
-
-Also note one short example of a mistake that v1 made and v2 did not (or the other way round).
-It goes into the report.
-
-## If v2 is worse somewhere
-
-That is a valid result: do not hide it. It goes into the report as it is.
-
-## Functional checks before submitting
-
-- [ ] Upload a PDF, rename its course, switch lectures from the top bar
-- [ ] Each tool works with a real key and in demo mode
-- [ ] Quiz: keys 1–4, "retry the ones I missed"
-- [ ] Flashcards: Space, K, A
-- [ ] Planner: make a plan, tick tasks, catch up, export .ics and import it into Google Calendar
-- [ ] Sources: high-relevance APA references copy correctly
-- [ ] Backend: `dotnet run`, lectures survive a page reload, key not visible in the browser
-- [ ] The GitHub Pages link opens in an incognito window
+The short summary and the key-point list were compared completely. The free daily API quota ran out
+before the other tools could be compared (two attempts). The raw data is in
+`results/comparison-transport-layer.csv`; the table and discussion are in the README and the report.
