@@ -1,0 +1,21 @@
+# .NET build output and the local database
+backend/bin/
+backend/obj/
+backend/data/
+*.db
+*.db-shm
+*.db-wal
+
+# secrets
+.env
+appsettings.*.local.json
+
+# editors and OS
+.vs/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# backups
+_yedek*/

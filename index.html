@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>StudyMate</title>
+<meta name="description" content="StudyMate: summaries, quizzes, flashcards, a study planner and real academic sources from your own lecture slides.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='3' width='22' height='26' rx='3' fill='%2323304d'/%3E%3Crect x='22' y='7' width='6' height='6' rx='1.5' fill='%23d9822b'/%3E%3Crect x='22' y='15' width='6' height='6' rx='1.5' fill='%235b8c6a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="logo" href="#today" aria-label="StudyMate home">Study<b>Mate</b></a>
+
+  <div class="lecture-switch">
+    <label for="lectureSelect">Working on</label>
+    <select id="lectureSelect"></select>
+    <span class="lecture-info" id="lectureInfo"></span>
+  </div>
+
+  <div class="top-actions">
+    <a href="#settings" class="mode-chip" id="modeChip">Demo mode</a>
+    <button type="button" class="icon-btn" id="themeBtn" aria-label="Switch colour theme" title="Switch colour theme"></button>
+    <a href="#settings" class="icon-btn" aria-label="Settings" title="Settings">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm8.9 4.6-1.6-.9a7.6 7.6 0 0 0 0-2.4l1.6-.9a.6.6 0 0 0 .2-.8l-1.7-2.9a.6.6 0 0 0-.8-.2l-1.6.9a7.4 7.4 0 0 0-2.1-1.2V2.9a.6.6 0 0 0-.6-.6H10a.6.6 0 0 0-.6.6v1.8a7.4 7.4 0 0 0-2.1 1.2l-1.6-.9a.6.6 0 0 0-.8.2L3.2 8.1a.6.6 0 0 0 .2.8l1.6.9a7.6 7.6 0 0 0 0 2.4l-1.6.9a.6.6 0 0 0-.2.8l1.7 2.9c.2.3.5.4.8.2l1.6-.9a7.4 7.4 0 0 0 2.1 1.2v1.8c0 .3.3.6.6.6h3.4c.3 0 .6-.3.6-.6v-1.8a7.4 7.4 0 0 0 2.1-1.2l1.6.9c.3.2.6.1.8-.2l1.7-2.9a.6.6 0 0 0-.2-.8Z"/></svg>
+    </a>
+  </div>
+</header>
+
+<nav class="tabs" id="tabs" aria-label="Sections">
+  <a href="#today" style="--tab:var(--t-ink)">Today</a>
+  <a href="#lectures" style="--tab:var(--t-ink)">Lectures <span class="tab-count" id="lectureCount"></span></a>
+  <a href="#summary" style="--tab:var(--t-orange)">Summary</a>
+  <a href="#quiz" style="--tab:var(--t-green)">Quiz</a>
+  <a href="#cards" style="--tab:var(--t-green)">Flashcards</a>
+  <a href="#explain" style="--tab:var(--t-blue)">Explain</a>
+  <a href="#planner" style="--tab:var(--t-plum)">Planner</a>
+  <a href="#sources" style="--tab:var(--t-teal)">Sources</a>
+  <a href="#lab" style="--tab:var(--t-red)">Prompt Lab</a>
+</nav>
+
+<main class="sheet" id="main">
+  <div class="demo-strip" id="demoStrip" hidden>
+    <span><b>Demo mode.</b> Answers are ready-made examples about the sample lecture. <a href="#settings">Add a free Gemini key</a> to use your own slides.</span>
+    <button type="button" class="link" id="demoHide">Hide</button>
+  </div>
+
+  <!-- TODAY -->
+  <section class="view" data-view="today">
+    <div class="page-title">
+      <h1>Today</h1>
+      <p id="todayDate"></p>
+    </div>
+
+    <ol class="checklist" id="checklist" aria-label="Getting started"></ol>
+
+    <div class="today-grid">
+      <article class="box">
+        <div class="box-head"><h2>Your tasks for today</h2><a href="#planner">Open planner</a></div>
+        <div id="todayTasks"></div>
+      </article>
+      <div class="today-side">
+        <article class="box">
+          <div class="box-head"><h2>Coming exams</h2></div>
+          <div id="todayExams"></div>
+        </article>
+        <article class="box">
+          <div class="box-head"><h2>Current lecture</h2><a href="#lectures">Change</a></div>
+          <div id="todayLecture"></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- LECTURES -->
+  <section class="view" data-view="lectures" hidden>
+    <div class="page-title">
+      <h1>Lectures</h1>
+      <p>Add your slides once. Every tool works on the lecture chosen at the top of the page.</p>
+    </div>
+
+    <div class="drop" id="dropZone" tabindex="0" role="button" aria-describedby="dropHelp">
+      <input type="file" id="fileInput" accept=".pdf,.txt,.md,application/pdf,text/plain" multiple hidden>
+      <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M12 15V4m0 0L8 8m4-4 4 4M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"/></svg>
+      <p class="drop-title">Drop lecture PDFs here, or click to choose</p>
+      <p class="drop-help" id="dropHelp">PDF, TXT or MD. The text is read in your browser.</p>
+      <p class="drop-status" id="dropStatus" role="status"></p>
+    </div>
+
+    <details class="paste">
+      <summary>No PDF? Paste your notes instead</summary>
+      <div class="paste-body">
+        <div class="field-row">
+          <label class="field grow"><span>Title</span><input id="pasteName" placeholder="Week 5 notes"></label>
+          <label class="field grow"><span>Course</span><input id="pasteCourse" placeholder="COME413 Computer Networks"></label>
+        </div>
+        <label class="field"><span>Text</span><textarea id="pasteText" rows="6" placeholder="Paste the lecture text here"></textarea></label>
+        <button type="button" class="btn" id="pasteAdd">Add these notes</button>
+      </div>
+    </details>
+
+    <div class="table-wrap">
+      <table class="lecture-table">
+        <thead><tr><th>Lecture</th><th>Course</th><th class="num">Pages</th><th class="num">Words</th><th><span class="sr-only">Actions</span></th></tr></thead>
+        <tbody id="lectureRows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- SUMMARY -->
+  <section class="view" data-view="summary" hidden>
+    <div class="page-title">
+      <h1>Summary</h1>
+      <p>Summaries only use what is in your slides. Every point says which slide it came from.</p>
+    </div>
+    <form class="toolbar" id="sumForm">
+      <fieldset class="chips">
+        <legend>Type</legend>
+        <label><input type="radio" name="sumMode" value="short" checked><span>Short summary</span></label>
+        <label><input type="radio" name="sumMode" value="detailed"><span>Detailed notes</span></label>
+        <label><input type="radio" name="sumMode" value="bullets"><span>Key points</span></label>
+        <label><input type="radio" name="sumMode" value="exam"><span>Exam-eve sheet</span></label>
+      </fieldset>
+      <button class="btn primary" type="submit">Summarize</button>
+    </form>
+    <div class="result" id="sumOut">
+      <p class="placeholder">Pick a type and press <b>Summarize</b>. The night before an exam, try the exam-eve sheet.</p>
+    </div>
+  </section>
+
+  <!-- QUIZ -->
+  <section class="view" data-view="quiz" hidden>
+    <div class="page-title">
+      <h1>Quiz</h1>
+      <p>Multiple-choice questions from the current lecture. Answer with the mouse or the keys 1–4.</p>
+    </div>
+    <form class="toolbar" id="quizForm">
+      <fieldset class="chips">
+        <legend>Level</legend>
+        <label><input type="radio" name="quizLevel" value="easy"><span>Easy</span></label>
+        <label><input type="radio" name="quizLevel" value="medium" checked><span>Medium</span></label>
+        <label><input type="radio" name="quizLevel" value="hard"><span>Hard</span></label>
+      </fieldset>
+      <label class="field inline"><span>Questions</span>
+        <select id="quizCount"><option>5</option><option selected>10</option><option>15</option></select>
+      </label>
+      <button class="btn primary" type="submit">Make a quiz</button>
+    </form>
+    <p class="hint">Easy checks definitions, medium checks understanding, hard asks you to apply an idea to a new case.</p>
+    <div class="result" id="quizOut"><p class="placeholder">Your questions will appear here.</p></div>
+  </section>
+
+  <!-- FLASHCARDS -->
+  <section class="view" data-view="cards" hidden>
+    <div class="page-title">
+      <h1>Flashcards</h1>
+      <p>One card at a time. Say the answer out loud, flip, then mark it <i>Knew it</i> or <i>Again</i>.</p>
+    </div>
+    <form class="toolbar" id="cardForm">
+      <label class="field inline"><span>Cards</span>
+        <select id="cardCount"><option>8</option><option selected>12</option><option>20</option></select>
+      </label>
+      <button class="btn primary" type="submit">Make flashcards</button>
+    </form>
+    <div class="result" id="cardOut"><p class="placeholder">Space flips the card, → shows the next one.</p></div>
+  </section>
+
+  <!-- EXPLAIN -->
+  <section class="view" data-view="explain" hidden>
+    <div class="page-title">
+      <h1>Explain a concept</h1>
+      <p>Stuck on one idea? Choose how simple the explanation should be.</p>
+    </div>
+    <form class="toolbar" id="explainForm">
+      <label class="field grow"><span>Concept</span><input id="explainConcept" required placeholder="few-shot prompting"></label>
+      <fieldset class="chips">
+        <legend>Explain it for</legend>
+        <label><input type="radio" name="level" value="child"><span>a 10-year-old</span></label>
+        <label><input type="radio" name="level" value="highschool"><span>high school</span></label>
+        <label><input type="radio" name="level" value="undergrad" checked><span>university</span></label>
+        <label><input type="radio" name="level" value="expert"><span>exam level</span></label>
+      </fieldset>
+      <label class="check"><input type="checkbox" id="explainUseLecture" checked><span>Use the current lecture</span></label>
+      <button class="btn primary" type="submit">Explain</button>
+    </form>
+    <div class="result" id="explainOut"><p class="placeholder">You get a one-line definition, an example, a common mistake and two questions to check yourself.</p></div>
+  </section>
+
+  <!-- PLANNER -->
+  <section class="view" data-view="planner" hidden>
+    <div class="page-title">
+      <h1>Study planner</h1>
+      <p>Enter your exams and how much time you have. If you fall behind, the planner moves the missed tasks for you.</p>
+    </div>
+    <div class="planner">
+      <form class="planner-form" id="planForm">
+        <h2>Exams</h2>
+        <div id="examList" class="exam-list"></div>
+        <button type="button" class="btn small" id="addExam">+ Add an exam</button>
+
+        <label class="field"><span>Time per day</span>
+          <select id="planMinutes">
+            <option value="60">1 hour</option><option value="90">1½ hours</option><option value="120" selected>2 hours</option>
+            <option value="180">3 hours</option><option value="240">4 hours</option><option value="300">5 hours</option>
+          </select>
+        </label>
+        <fieldset class="weekdays">
+          <legend>Days off</legend>
+          <div id="restDays"></div>
+        </fieldset>
+        <label class="field"><span>Anything the planner should know? <i>(optional)</i></span>
+          <textarea id="planNotes" rows="2" placeholder="I work on Tuesday evenings. Statistics is my weakest subject."></textarea>
+        </label>
+        <button class="btn primary" type="submit">Make my plan</button>
+      </form>
+
+      <div class="agenda-col">
+        <div class="agenda-bar">
+          <div class="progress" aria-live="polite"><div class="progress-track"><span id="progressFill"></span></div><span id="progressText"></span></div>
+          <div class="btn-row">
+            <button type="button" class="btn small" id="replanBtn" title="Moves unfinished tasks from past days into the coming days">Catch up on missed tasks</button>
+            <button type="button" class="btn small" id="icsBtn">Add to my calendar (.ics)</button>
+          </div>
+        </div>
+        <p class="alert warn" id="planStale" hidden>Your exams or settings changed after this plan was made. Press <b>Make my plan</b> to update it.</p>
+        <div id="agenda" class="agenda"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SOURCES -->
+  <section class="view" data-view="sources" hidden>
+    <div class="page-title">
+      <h1>Find sources</h1>
+      <p>StudyMate searches OpenAlex, an open index of published papers, and the AI only sorts what was found. It cannot add a paper that does not exist.</p>
+    </div>
+    <form class="toolbar" id="srcForm">
+      <label class="field grow"><span>Topic</span><input id="srcTopic" required placeholder="chain-of-thought prompting in education"></label>
+      <label class="field inline"><span>Since</span>
+        <select id="srcYear"><option value="">any year</option><option>2015</option><option selected>2020</option><option>2023</option></select>
+      </label>
+      <label class="field grow"><span>What do you need them for? <i>(optional)</i></span><input id="srcNotes" placeholder="literature review for a term paper"></label>
+      <button class="btn primary" type="submit">Search</button>
+    </form>
+    <ol id="srcSteps" class="pipeline" hidden></ol>
+    <div id="srcOut"></div>
+  </section>
+
+  <!-- PROMPT LAB -->
+  <section class="view" data-view="lab" hidden>
+    <div class="page-title">
+      <h1>Prompt Lab</h1>
+      <p>Where you can see how StudyMate talks to the model, test prompts, and measure whether a new prompt version is really better.</p>
+    </div>
+    <div class="subtabs" role="tablist">
+      <a href="#lab/coach" role="tab" data-sub="coach">Prompt Coach</a>
+      <a href="#lab/evaluate" role="tab" data-sub="evaluate">Compare versions</a>
+      <a href="#lab/log" role="tab" data-sub="log">Prompt Log</a>
+      <a href="#lab/designs" role="tab" data-sub="designs">Prompt designs</a>
+    </div>
+
+    <div data-sub-panel="coach">
+      <p class="hint">Paste any prompt. The coach scores it on the five steps (Task, Role, Format, Context, Refinement), rewrites it, and can run both versions so you see the difference.</p>
+      <form class="stack narrow" id="coachForm">
+        <label class="field"><span>Your prompt</span><textarea id="coachPrompt" rows="4" required>Tell me about stress management.</textarea></label>
+        <label class="field"><span>What is it for? <i>(optional)</i></span><input id="coachPurpose" placeholder="a health blog for university students"></label>
+        <button class="btn primary" type="submit">Score my prompt</button>
+      </form>
+      <div id="coachOut"></div>
+    </div>
+
+    <div data-sub-panel="evaluate" hidden>
+      <p class="hint">Runs the midterm prompt (v1) and the current prompt (v2) on the same lecture, several times each, and measures the results. Use it to fill the comparison table in the report.</p>
+      <form class="toolbar" id="evalForm">
+        <label class="field inline"><span>Tool</span>
+          <select id="evalTask">
+            <option value="summarize:short">Summary · short</option>
+            <option value="summarize:bullets">Summary · key points</option>
+            <option value="summarize:exam">Summary · exam-eve sheet</option>
+            <option value="quiz:medium">Quiz · medium</option>
+            <option value="flashcards">Flashcards</option>
+            <option value="explain:child">Explain · 10-year-old</option>
+            <option value="coach">Prompt Coach</option>
+          </select>
+        </label>
+        <label class="field inline"><span>Runs per version</span>
+          <select id="evalRuns"><option>1</option><option>2</option><option selected>3</option></select>
+        </label>
+        <label class="field grow" id="evalConceptField"><span>Concept for "Explain" (a key term of this lecture)</span><input id="evalConcept" value="few-shot prompting"></label>
+        <label class="field grow" id="evalPromptField" hidden><span>Prompt to grade</span><input id="evalPrompt" value="Tell me about stress management."></label>
+        <button class="btn primary" type="submit">Run comparison</button>
+        <button class="btn" type="button" id="evalAll" title="Summaries, quiz, flashcards and explainer on the current lecture, saved one by one">Run the full test on this lecture</button>
+      </form>
+      <p class="hint">The full test runs all six lecture tools with both versions and saves every comparison. Do it once per test lecture, then download the CSV.</p>
+      <div id="evalOut"></div>
+      <div class="box eval-history">
+        <div class="box-head"><h2>Saved comparisons</h2>
+          <div class="btn-row">
+            <button type="button" class="btn small" id="evalCsv">Download CSV</button>
+            <button type="button" class="btn small" id="evalJson">Download JSON</button>
+            <button type="button" class="btn small danger" id="evalClear">Clear</button>
+          </div>
+        </div>
+        <div id="evalHistory"></div>
+      </div>
+    </div>
+
+    <div data-sub-panel="log" hidden>
+      <p class="hint">Every prompt StudyMate sent: its five-step design, the exact text, the raw answer, and what the app checked or corrected.</p>
+      <div class="btn-row">
+        <button type="button" class="btn small" id="logDownload">Download log (JSON)</button>
+        <button type="button" class="btn small danger" id="logClear">Clear log</button>
+      </div>
+      <div id="logList" class="log-list"></div>
+    </div>
+
+    <div data-sub-panel="designs" hidden>
+      <p class="hint">Each prompt with its five-step design and what changed between the midterm version (v1) and now (v2).</p>
+      <div id="designList" class="design-list"></div>
+    </div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section class="view" data-view="settings" hidden>
+    <div class="page-title">
+      <h1>Settings</h1>
+      <p>StudyMate uses Google Gemini. A free key from Google AI Studio is enough. Without a key it runs in demo mode.</p>
+    </div>
+    <form class="stack narrow" id="settingsForm">
+      <p class="alert info" id="serverNote" hidden></p>
+      <label class="field"><span>Gemini API key</span><input id="apiKey" type="password" autocomplete="off" placeholder="Paste your key"></label>
+      <p class="hint">Get one at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>. The key is kept only in this browser and sent only to Google. Do not use a key with billing turned on, on a shared computer.</p>
+      <div class="field-row">
+        <label class="field grow"><span>Model</span>
+          <input id="model" list="modelList">
+          <datalist id="modelList"><option value="gemini-3.8-flash"></option><option value="gemini-3.8-flash-lite"></option><option value="gemini-2.5-flash"></option><option value="gemini-2.5-flash-lite"></option></datalist>
+        </label>
+        <label class="field"><span>Answer language</span>
+          <select id="lang"><option value="English">English</option><option value="Turkish">Türkçe</option></select>
+        </label>
+      </div>
+      <label class="field"><span>About me <i>(optional)</i></span>
+        <textarea id="profile" rows="3" maxlength="400" placeholder="Second-year software engineering student. English is my second language. I learn best with examples."></textarea>
+      </label>
+      <p class="hint">Sent with every request so answers fit you. Leave out anything private.</p>
+      <div class="btn-row">
+        <button class="btn primary" type="submit">Save</button>
+        <button class="btn" type="button" id="testKey">Test connection</button>
+      </div>
+      <p class="hint" id="settingsStatus" role="status"></p>
+    </form>
+    <div class="box narrow danger-zone">
+      <h2>Delete my data</h2>
+      <p>Removes lectures, exams, the plan, the prompt log, saved comparisons and settings from this browser.</p>
+      <button type="button" class="btn danger" id="resetAll">Delete everything</button>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section class="view" data-view="about" hidden>
+    <div class="page-title">
+      <h1>About StudyMate</h1>
+      <p>Term project for SE421 Prompt Engineering, Üsküdar University, Fall 2026.</p>
+    </div>
+    <div class="about">
+      <article class="box">
+        <h2>Team</h2>
+        <ul class="team">
+          <li><b>Elif Dalmış</b><span>230201082</span><i>Interface and user experience</i></li>
+          <li><b>Zeynep Selin Buyruk</b><span>230201030</span><i>AI integration and reliability</i></li>
+          <li><b>Damla Demirbilek</b><span>220201044</span><i>Prompt design and evaluation</i></li>
+        </ul>
+      </article>
+      <article class="box">
+        <h2>How it works</h2>
+        <ul class="dots">
+          <li>Plain HTML, CSS and JavaScript, with an optional ASP.NET Core backend that keeps the API key on the server and stores lectures in SQLite.</li>
+          <li>Google Gemini for the language tasks, with JSON schemas where the app has to read the answer.</li>
+          <li>pdf.js reads the slides in the browser; OpenAlex supplies real papers.</li>
+          <li>Every prompt follows the Five-Step Framework and is recorded in the Prompt Log.</li>
+        </ul>
+      </article>
+      <article class="box">
+        <h2>Limits</h2>
+        <ul class="dots">
+          <li>AI answers can still be wrong. Check them against your slides; the page numbers help.</li>
+          <li>Scanned PDFs without a text layer cannot be read.</li>
+          <li>Without the backend, everything is stored in this browser only.</li>
+        </ul>
+      </article>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  StudyMate · SE421 Prompt Engineering, Üsküdar University · Elif Dalmış, Zeynep Selin Buyruk, Damla Demirbilek · <a href="#about">About</a>
+</footer>
+
+<dialog id="promptDialog" class="prompt-dialog" aria-labelledby="dialogTitle">
+  <div class="dialog-head"><h2 id="dialogTitle">Prompt</h2><button type="button" class="btn small" id="dialogClose">Close</button></div>
+  <div id="dialogBody"></div>
+</dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- marked and DOMPurify are kept in the repo so answers render even offline.
+     pdf.js is only needed when a PDF is uploaded, so it comes from the CDN. -->
+<script src="js/vendor/marked.umd.js"></script>
+<script src="js/vendor/purify.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+<script src="js/util.js"></script>
+<script src="js/store.js"></script>
+<script src="js/prompts/shared.js"></script>
+<script src="js/prompts/v1.js"></script>
+<script src="js/prompts/current.js"></script>
+<script src="js/mock.js"></script>
+<script src="js/llm.js"></script>
+<script src="js/pages/lectures.js"></script>
+<script src="js/pages/summary.js"></script>
+<script src="js/pages/quiz.js"></script>
+<script src="js/pages/cards.js"></script>
+<script src="js/pages/explain.js"></script>
+<script src="js/pages/planner.js"></script>
+<script src="js/pages/sources.js"></script>
+<script src="js/pages/coach.js"></script>
+<script src="js/pages/evaluate.js"></script>
+<script src="js/pages/log.js"></script>
+<script src="js/pages/settings.js"></script>
+<script src="js/pages/today.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
