@@ -20,7 +20,7 @@
   const DEFAULT_MODEL = 'gemini-3.8-flash';
 
   const Settings = {
-    defaults: { apiKey: '', model: DEFAULT_MODEL, lang: 'English', theme: 'auto', profile: '' },
+    defaults: { apiKey: '', model: DEFAULT_MODEL, lang: 'English', theme: 'auto', profile: '', openalexKey: '' },
     get() { return { ...this.defaults, ...Store.get('settings', {}) }; },
     save(patch) { const s = { ...this.get(), ...patch }; Store.set('settings', s); return s; },
     lang() { return this.get().lang; },

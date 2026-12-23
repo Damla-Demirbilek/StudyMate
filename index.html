@@ -344,6 +344,8 @@
         <textarea id="profile" rows="3" maxlength="400" placeholder="Second-year software engineering student. English is my second language. I learn best with examples."></textarea>
       </label>
       <p class="hint">Sent with every request so answers fit you. Leave out anything private.</p>
+      <label class="field"><span>OpenAlex API key <i>(optional, for Find sources)</i></span><input id="openalexKey" type="password" autocomplete="off" placeholder="Paste your OpenAlex key"></label>
+      <p class="hint">Without a key, OpenAlex allows only a few searches a day, shared by everyone on the same network. A free key from <a href="https://openalex.org/settings/api" target="_blank" rel="noopener">openalex.org/settings/api</a> raises the limit a hundred times. It is kept only in this browser and sent only to OpenAlex.</p>
       <div class="btn-row">
         <button class="btn primary" type="submit">Save</button>
         <button class="btn" type="button" id="testKey">Test connection</button>

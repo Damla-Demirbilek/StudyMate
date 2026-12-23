@@ -24,7 +24,14 @@
     const results = await Promise.all(queries.map(async (q) => {
       let url = `https://api.openalex.org/works?search=${encodeURIComponent(q)}&per_page=8&select=${fields}`;
       if (year) url += `&filter=from_publication_date:${year}-01-01`;
+      const key = Settings.get().openalexKey;
+      if (key) url += `&api_key=${encodeURIComponent(key)}`;
       const res = await fetch(url);
+      if (res.status === 429) {
+        throw new Error(key
+          ? 'OpenAlex says the daily limit of your OpenAlex key is used up. Try again tomorrow.'
+          : 'OpenAlex allows only a few searches a day without a key, and that limit is used up. Add a free OpenAlex key in Settings and search again.');
+      }
       if (!res.ok) throw new Error(`OpenAlex search failed (${res.status}).`);
       return res.json();
     }));

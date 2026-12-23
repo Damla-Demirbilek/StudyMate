@@ -117,6 +117,8 @@ p { margin: 0; }
 .tabs a.active { background: var(--paper); color: var(--ink); padding-bottom: 10px; margin-bottom: -1px; }
 .tab-count { font: 600 .7rem var(--mono); background: var(--rule); color: var(--ink); border-radius: 99px; padding: 0 6px; }
 .tab-count:empty { display: none; }
+/* on narrow screens the tabs scroll sideways; a fade on the right says there is more */
+.tabs.more-right { -webkit-mask-image: linear-gradient(to right, #000 80%, transparent); mask-image: linear-gradient(to right, #000 80%, transparent); }
 
 /* ---------- the sheet ---------- */
 .sheet {

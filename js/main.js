@@ -4,6 +4,11 @@
   const VIEWS = ['today', 'lectures', 'summary', 'quiz', 'cards', 'explain', 'planner', 'sources', 'lab', 'settings', 'about'];
   const LAB = ['coach', 'evaluate', 'log', 'designs'];
 
+  function updateTabFade() {
+    const t = $('#tabs');
+    t.classList.toggle('more-right', t.scrollLeft + t.clientWidth < t.scrollWidth - 4);
+  }
+
   function route() {
     const [name, sub] = (location.hash.slice(1) || 'today').split('/');
     const view = VIEWS.includes(name) ? name : 'today';
@@ -14,6 +19,17 @@
       a.classList.toggle('active', on);
       if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
+
+    // Keep the open tab visible when the tab row scrolls (phones).
+    const tabs = $('#tabs');
+    const active = $('#tabs a.active');
+    if (active && tabs.scrollWidth > tabs.clientWidth) {
+      const left = active.offsetLeft - tabs.offsetLeft;
+      if (left < tabs.scrollLeft || left + active.offsetWidth > tabs.scrollLeft + tabs.clientWidth) {
+        tabs.scrollLeft = left - (tabs.clientWidth - active.offsetWidth) / 2;
+      }
+    }
+    updateTabFade();
 
     if (view === 'lab') {
       const panel = LAB.includes(sub) ? sub : 'coach';
@@ -34,6 +50,8 @@
     .forEach((name) => SM.pages[name].init());
 
   window.addEventListener('hashchange', route);
+  $('#tabs').addEventListener('scroll', updateTabFade, { passive: true });
+  window.addEventListener('resize', updateTabFade);
   route();
 
   // If the page is served by the C# backend, use its database and API key.

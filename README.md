@@ -76,6 +76,8 @@ Open <http://localhost:8000>. Without an API key the site runs in **demo mode** 
 
 To use real AI: get a free key at <https://aistudio.google.com/apikey>, open **Settings**, paste it and press **Test connection**.
 
+Find sources uses OpenAlex, which allows only a few searches a day without a key. For regular use, add a free OpenAlex key from <https://openalex.org/settings/api> under **Settings → OpenAlex API key**.
+
 ### With the C# backend (recommended on your own computer)
 
 Needs the [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0).

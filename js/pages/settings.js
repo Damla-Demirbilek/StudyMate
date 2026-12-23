@@ -8,6 +8,7 @@
     $('#model').value = s.model;
     $('#lang').value = s.lang;
     $('#profile').value = s.profile;
+    $('#openalexKey').value = s.openalexKey;
   }
 
   function readForm() {
@@ -15,7 +16,8 @@
       apiKey: $('#apiKey').value.trim(),
       model: $('#model').value.trim() || SM.DEFAULT_MODEL,
       lang: $('#lang').value,
-      profile: $('#profile').value.trim()
+      profile: $('#profile').value.trim(),
+      openalexKey: $('#openalexKey').value.trim()
     };
   }
 
