@@ -12,7 +12,7 @@ You upload a lecture once, and StudyMate turns it into summaries, a quiz, flashc
 | Zeynep Selin Buyruk | 230201030 | AI integration, reliability and the C# backend |
 | Damla Demirbilek | 220201044 | Prompt design and evaluation |
 
-**Live demo:** https://damla-demirbilek.github.io/StudyMate/  ·  **Code:** https://github.com/Damla-Demirbilek/StudyMate  ·  **Video:** _YouTube link will be added here_
+**Live demo:** https://damla-demirbilek.github.io/StudyMate/  ·  **Code:** https://github.com/Damla-Demirbilek/StudyMate  ·  **Video:** https://youtu.be/xVWcqxWlbj4
 
 ## What it does
 
